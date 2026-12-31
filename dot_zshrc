@@ -76,6 +76,11 @@ plugins=(
     zsh-syntax-highlighting	
 )
 
+# Let Oh My Zsh initialize Grok completions with the other plugins.
+if [[ -d ~/.grok/completions/zsh ]]; then
+    fpath=("$HOME/.grok/completions/zsh" "${fpath[@]:#"$HOME/.grok/completions/zsh"}")
+fi
+
 source $ZSH/oh-my-zsh.sh
 
 # User configuration
@@ -142,6 +147,14 @@ fi
 zsh-private() {
     ATUIN_PRIVATE=1 zsh "$@"
 }
+
+# Prefer Grok's CLI, but keep existing Docker commands ahead of Kiri.
+if [[ -d ~/.grok/bin ]]; then
+    path=("$HOME/.grok/bin" "${path[@]:#"$HOME/.grok/bin"}")
+fi
+if [[ -d ~/.kiri/bin ]]; then
+    path=("${path[@]:#"$HOME/.kiri/bin"}" "$HOME/.kiri/bin")
+fi
 
 # Local overrides (not managed by chezmoi — safe to edit manually)
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
